@@ -1,0 +1,28 @@
+{
+  "name": "null-divinity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A first-person game about a god inside a dying universe.",
+  "scripts": {
+    "check": "tsc",
+    "build": "tsc && node tools/build.mjs",
+    "dev": "node tools/build.mjs --test && python3 -m http.server 4173 --directory test-web --bind 127.0.0.1",
+    "start": "python3 -m http.server 3000 --directory dist --bind 0.0.0.0",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.0",
+    "@fontsource/oxanium": "^6.0.0",
+    "@fontsource/space-grotesk": "^6.0.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.180.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "5.9"
+  }
+}

@@ -1,0 +1,35 @@
+precision highp float;
+varying vec3 vPos;
+varying vec4 vMirror;
+uniform vec3 uEye;
+uniform sampler2D uReflection,uNoise;
+uniform float uTime,uDawn;
+void main(){
+ vec3 view=uEye-vPos;
+ float d=length(view);
+ view/=max(d,.001);
+ vec2 uv=vPos.xz;
+ float t=uTime*.008;
+ vec2 a=texture2D(uNoise,uv*vec2(.0023,.006)+vec2(t,-.71*t)).xy;
+ vec2 b=texture2D(uNoise,uv*vec2(.021,.092)-vec2(.81*t,t)+a*.015).xy;
+ vec2 c=texture2D(uNoise,uv*vec2(.037,.183)+t*1.8).xy;
+ vec2 slope=((a-.5)*.91+(b-.5)*.64+(c-.5)*.32);
+ vec2 q=vMirror.xy/vMirror.w*.5+.5;
+ float near=1./(1.+d*.003);
+ q+=slope*vec2(.009,.023)*near;
+ vec3 sky=texture2D(uReflection,clamp(q,.001,.999)).rgb;
+ float fr=pow(1.-clamp(view.y,0.,1.),5.);
+ vec3 ocean=mix(vec3(.0017,.014,.031),vec3(.016,.052,.069),a.x);
+ vec3 w=mix(ocean,sky*vec3(.71,.79,.84),.45+.5*fr);
+ vec3 n=normalize(vec3(slope.x*.27,1.,slope.y*.33));
+ vec3 S=normalize(vec3(.305,.109,-1.));
+ float glint=pow(max(0.,dot(reflect(-view,n),S)),228.);
+ float fine=smoothstep(.58,.92,b.x);
+ w+=vec3(1.52,.79,.28)*glint*(.21+1.12*fine);
+ float dist=length(uv-vec2(0.,-66.));
+ float wave=dist-uDawn*180.;
+ w+=vec3(.4,.91,1.23)*uDawn*exp(-abs(wave)*.5)*(.4+.6*fine);
+ w+=vec3(.87,.43,.14)*.12*fine*exp(-dist*.019);
+ w=mix(w,vec3(.92,.58,.32),min(1.,pow(d*.00086,1.6)));
+ gl_FragColor=vec4(w,1.);
+}
